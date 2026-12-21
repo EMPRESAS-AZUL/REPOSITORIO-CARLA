@@ -1,0 +1,100 @@
+/* ============================================================
+   Mascote Carla — animações por pose (data-pose no <svg>)
+   Coordenadas de origem em unidades do viewBox (0 0 512 560).
+   ============================================================ */
+.rb {
+  overflow: visible;
+  display: block;
+  transition: transform 0.5s var(--ease-out);
+}
+.rb[data-facing='left'] { transform: scaleX(-1); }
+
+.rb * { transform-box: view-box; }
+
+.rb-shadow { transform-origin: 256px 540px; animation: rb-shadow 3.2s ease-in-out infinite; }
+
+.rb-tilt {
+  transform-origin: 256px 500px;
+  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.rb-bounce { transform-origin: 256px 500px; animation: rb-float 3.2s ease-in-out infinite; }
+
+.rb-head {
+  transform-origin: 256px 160px;
+  transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.rb-ant-l { transform-origin: 188px 72px; animation: rb-ant 2.6s ease-in-out infinite; }
+.rb-ant-r { transform-origin: 324px 72px; animation: rb-ant 2.6s ease-in-out infinite reverse; }
+
+.rb-eyes { transition: transform 0.18s ease-out; }
+.rb-eye-pair { transform-origin: 256px 104px; transition: transform 0.07s; }
+.rb-eye-pair.is-blink { transform: scaleY(0.1); }
+
+.rb-core { transform-origin: 256px 282px; animation: rb-core 2.4s ease-in-out infinite; }
+
+.rb-leg-l { transform-origin: 202px 372px; }
+.rb-leg-r { transform-origin: 310px 372px; }
+
+/* Braços: o <g> externo fica na pose (com transição de mola);
+   o interno (.rb-arm-swing) faz a oscilação contínua. */
+.rb-arm { transition: transform 0.55s cubic-bezier(0.34, 1.45, 0.64, 1); }
+.rb-arm-l, .rb-arm-l .rb-arm-swing { transform-origin: 76px 204px; }
+.rb-arm-r, .rb-arm-r .rb-arm-swing { transform-origin: 436px 204px; }
+.rb-arm-l { transform: rotate(5deg); }
+.rb-arm-r { transform: rotate(-5deg); }
+
+/* ---------- wave: acena ---------- */
+.rb[data-pose='wave'] .rb-arm-r { transform: rotate(-152deg); }
+.rb[data-pose='wave'] .rb-arm-r .rb-arm-swing { animation: rb-wave 1.1s ease-in-out infinite 0.35s; }
+.rb[data-pose='wave'] .rb-head { transform: rotate(4deg); }
+
+/* ---------- cover: tapa os olhos ---------- */
+.rb[data-pose='cover'] .rb-arm-l { transform: rotate(-129deg); }
+.rb[data-pose='cover'] .rb-arm-r { transform: rotate(129deg); }
+.rb[data-pose='cover'] .rb-head { transform: translateY(8px) rotate(0deg); }
+.rb[data-pose='cover'] .rb-bounce { animation-duration: 1.6s; }
+
+/* ---------- walk: atravessando ---------- */
+.rb[data-pose='walk'] .rb-bounce { animation: rb-hop 0.42s ease-in-out infinite; }
+.rb[data-pose='walk'] .rb-tilt { transform: rotate(6deg); }
+.rb[data-pose='walk'] .rb-leg-l { animation: rb-step 0.42s ease-in-out infinite; }
+.rb[data-pose='walk'] .rb-leg-r { animation: rb-step 0.42s ease-in-out infinite -0.21s; }
+.rb[data-pose='walk'] .rb-arm-l .rb-arm-swing { animation: rb-swing 0.42s ease-in-out infinite; }
+.rb[data-pose='walk'] .rb-arm-r .rb-arm-swing { animation: rb-swing 0.42s ease-in-out infinite -0.21s; }
+.rb[data-pose='walk'] .rb-shadow { animation: rb-shadow-hop 0.42s ease-in-out infinite; }
+
+/* ---------- think: pensando ---------- */
+.rb[data-pose='think'] .rb-head { transform: rotate(-8deg); }
+.rb[data-pose='think'] .rb-arm-r { transform: rotate(150deg); }
+.rb[data-pose='think'] .rb-arm-r .rb-arm-swing { animation: rb-scratch 1.8s ease-in-out infinite; }
+.rb[data-pose='think'] .rb-ant-l { animation-duration: 1.2s; }
+
+/* ---------- celebrate: comemora ---------- */
+.rb[data-pose='celebrate'] .rb-bounce { animation: rb-jump 0.6s cubic-bezier(0.33, 0, 0.2, 1) infinite; }
+.rb[data-pose='celebrate'] .rb-arm-l { transform: rotate(158deg); }
+.rb[data-pose='celebrate'] .rb-arm-r { transform: rotate(-158deg); }
+.rb[data-pose='celebrate'] .rb-arm-l .rb-arm-swing { animation: rb-cheer 0.6s ease-in-out infinite; }
+.rb[data-pose='celebrate'] .rb-arm-r .rb-arm-swing { animation: rb-cheer 0.6s ease-in-out infinite reverse; }
+.rb[data-pose='celebrate'] .rb-shadow { animation: rb-shadow-jump 0.6s cubic-bezier(0.33, 0, 0.2, 1) infinite; }
+
+@keyframes rb-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes rb-hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-16px); } }
+@keyframes rb-jump {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  15% { transform: translateY(0) scaleY(0.94); }
+  50% { transform: translateY(-30px) scaleY(1.03); }
+}
+@keyframes rb-step { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+@keyframes rb-swing { 0%, 100% { transform: rotate(-16deg); } 50% { transform: rotate(16deg); } }
+@keyframes rb-wave {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-22deg); }
+  75% { transform: rotate(16deg); }
+}
+@keyframes rb-scratch { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-8deg); } }
+@keyframes rb-cheer { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+@keyframes rb-ant { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+@keyframes rb-core { 0%, 100% { transform: scale(1); opacity: 0.92; } 50% { transform: scale(1.18); opacity: 1; } }
+@keyframes rb-shadow { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0.9); } }
+@keyframes rb-shadow-hop { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0.82); } }
+@keyframes rb-shadow-jump { 0%, 15%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0.66); } }

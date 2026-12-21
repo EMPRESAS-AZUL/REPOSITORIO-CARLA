@@ -1,0 +1,72 @@
+.agentes { display: flex; flex-direction: column; gap: 18px; min-height: 100%; }
+.agentes .page-header { margin-bottom: 4px; }
+.agentes-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+
+.btn-muted {
+  display: inline-flex; align-items: center; gap: 7px;
+  height: 38px; padding: 0 16px; border-radius: var(--r-pill);
+  background: rgba(28, 11, 54, 0.32); color: #fff;
+  font-size: 13px; font-weight: 700;
+}
+.btn-muted:disabled { cursor: not-allowed; }
+
+.agentes-body { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 18px; align-items: start; }
+.slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+
+.slot { padding: 8px 8px 12px; border-radius: 20px; }
+.slot-thumb {
+  position: relative; height: 128px; border-radius: 15px; overflow: hidden;
+  display: grid; place-items: center;
+}
+.slot-thumb.tone-violet { background: linear-gradient(140deg, var(--violet-100), var(--violet-300)); }
+.slot-thumb.tone-peach { background: linear-gradient(140deg, var(--peach-100), var(--peach-200)); }
+.slot-thumb.tone-lilac { background: linear-gradient(140deg, #f5f2ff, #e3dafe); }
+.slot-tag { position: absolute; top: 9px; left: 9px; font-size: 10px; padding: 2px 8px; z-index: 1; }
+.slot-robot { opacity: 0.38; filter: saturate(0.6); transform: translateY(14px); transition: opacity 0.4s, filter 0.4s; }
+.slot:hover .slot-robot { opacity: 0.75; filter: none; }
+.slot h3 { font-size: 13.5px; font-weight: 700; margin: 10px 4px 10px; color: var(--ink-900); }
+.slot-foot { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; }
+.slot-meta { display: flex; flex-direction: column; }
+.slot-meta strong { font-size: 11.5px; font-weight: 600; color: var(--text-2); }
+.slot-meta small { font-size: 10.5px; color: var(--muted); }
+.slot-actions { display: flex; gap: 6px; }
+.icon-chip {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: rgba(28, 11, 54, 0.05); color: var(--text-2);
+}
+.icon-chip.is-violet { background: var(--violet-100); color: var(--violet-700); }
+.icon-chip:disabled { cursor: default; }
+
+.estrutura { padding: 20px; border-radius: 22px; }
+.estrutura-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
+.estrutura-list li { display: flex; gap: 12px; align-items: center; }
+.folder { width: 34px; height: 34px; flex-shrink: 0; border-radius: 11px; display: grid; place-items: center; color: var(--violet-800); }
+.folder.tone-dark { background: var(--ink-900); color: #fff; }
+.folder.tone-violet { background: var(--violet-100); }
+.folder.tone-peach { background: var(--peach-100); color: #b4501c; }
+.folder.tone-lilac { background: #f1ecff; }
+.estrutura-item { flex: 1; min-width: 0; }
+.estrutura-row { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.estrutura-row strong { font-size: 12.5px; font-weight: 700; }
+.estrutura-row small { font-size: 11px; color: var(--muted); }
+.estrutura-bar { display: block; height: 4px; border-radius: 4px; background: rgba(28, 11, 54, 0.07); overflow: hidden; }
+.estrutura-fill { display: block; height: 100%; transform-origin: left; }
+.estrutura-fill.tone-dark { background: var(--ink-900); }
+.estrutura-foot { display: flex; align-items: baseline; gap: 8px; margin-top: 26px; font-size: 12px; color: var(--muted); }
+.estrutura-count { font-size: 26px; font-weight: 600; color: var(--ink-900); letter-spacing: -0.04em; }
+
+.reserva {
+  display: flex; align-items: center; gap: 16px;
+  padding: 20px 22px; border-radius: 22px;
+  border: 1.5px dashed rgba(124, 58, 237, 0.3);
+  background: rgba(255, 255, 255, 0.4);
+}
+.reserva-icon { width: 44px; height: 44px; flex-shrink: 0; border-radius: 14px; display: grid; place-items: center; background: var(--ink-900); color: var(--violet-300); }
+.reserva h3 { font-size: 15px; font-weight: 700; letter-spacing: -0.02em; }
+.reserva p { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+
+@media (max-width: 1100px) {
+  .agentes-body { grid-template-columns: 1fr; }
+  .page-header { flex-direction: column; align-items: flex-start; }
+}

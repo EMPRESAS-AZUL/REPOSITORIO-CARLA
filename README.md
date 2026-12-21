@@ -1,15 +1,47 @@
 # CARLA — Sistema de Contabilidade
 
-Sistema CARLA, da Azul Soluções Empresariais.
+CRM de contabilidade da Azul Soluções Empresariais, com área reservada para as agentes de IA.
 
-## Status
+## Stack
 
-Em configuração inicial. Stack, estrutura e funcionalidades serão definidas nas próximas etapas.
+- **Vite + React 18 + TypeScript**
+- **Framer Motion** para as animações de interface e **CSS** para o mascote
+- **React Router** para as rotas
+- **lucide-react** para os ícones
 
 ## Como rodar
 
-_A definir._
+```bash
+npm install
+npm run dev
+```
 
-## Variáveis de ambiente
+Abra http://localhost:5173
 
-Copie `.env.example` para `.env` e preencha os valores. O arquivo `.env` não é versionado.
+## Fluxo
+
+1. **Login** (`/login`): card com painel líquido. Entrar e criar conta trocam de lado com a onda.
+2. **Quiz do primeiro acesso**: depois do primeiro login, o robô atravessa o card e faz 6 perguntas sobre a empresa.
+3. **Transição**: "Bem-vindo, estamos preparando seu sistema", depois a revelação do CRM.
+4. **CRM** (`/app`): barra lateral com **Diagnóstico** e **Agentes**.
+
+## Estrutura
+
+```
+src/
+  brand/          logotipo e mascote (identidade em docs/BRAND.md)
+  components/     TextReveal, CountUp
+  lib/            física do líquido e variantes de movimento
+  services/       autenticação local (provisória), perfil e sessão
+  features/
+    auth/         login, criar conta e quiz
+    welcome/      transição de boas-vindas
+    shell/        moldura do CRM e barra lateral
+    diagnostico/  painel de diagnóstico (dados de exemplo em demoData.ts)
+    agentes/      área reservada às agentes (agents.registry.ts)
+```
+
+## Observações
+
+- A autenticação é **local e provisória**: as contas ficam no `localStorage`, com a senha em hash SHA-256. Ela deve ser trocada por um backend real antes de ir para produção.
+- Os números do Diagnóstico são **dados de exemplo** até a integração das agentes.

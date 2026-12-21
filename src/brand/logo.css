@@ -1,0 +1,25 @@
+.lm * { transform-box: fill-box; transform-origin: center; }
+
+/* Sequência de desenho: cabeça → antenas → pontas → olhos */
+.lm.is-animated .lm-head {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  fill-opacity: 0;
+  animation: lm-draw 0.8s cubic-bezier(0.65, 0, 0.35, 1) forwards, lm-fill 0.4s ease forwards 0.75s;
+}
+.lm.is-animated .lm-ant {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: lm-draw 0.45s ease-out forwards;
+}
+.lm.is-animated .lm-ant-l { animation-delay: 0.55s; }
+.lm.is-animated .lm-ant-r { animation-delay: 0.65s; }
+.lm.is-animated .lm-pop { transform: scale(0); animation: lm-pop 0.45s cubic-bezier(0.34, 1.8, 0.64, 1) forwards; }
+.lm.is-animated .lm-tip-l { animation-delay: 0.95s; }
+.lm.is-animated .lm-tip-r { animation-delay: 1.02s; }
+.lm.is-animated .lm-eye-l { animation-delay: 1.08s; }
+.lm.is-animated .lm-eye-r { animation-delay: 1.14s; }
+
+@keyframes lm-draw { to { stroke-dashoffset: 0; } }
+@keyframes lm-fill { to { fill-opacity: 1; } }
+@keyframes lm-pop { to { transform: scale(1); } }
