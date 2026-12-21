@@ -8,12 +8,13 @@ import { TextReveal } from '../../components/TextReveal';
 import { useLiquid, type LiquidSide } from '../../lib/liquid';
 import { easeOut } from '../../lib/motion';
 import { updateUser, type User } from '../../services/auth';
-import { saveProfile, type CompanyProfile } from '../../services/profile';
+import { saveProfile } from '../../services/profile';
+import { profileFromContext } from '../../brain/brief';
+import type { ClientContext } from '../../brain/types';
 import { useSession } from '../../services/session';
 import { WelcomeTransition } from '../welcome/WelcomeTransition';
 import { AuthForm } from './AuthForm';
 import { Quiz } from './Quiz';
-import { QUIZ } from './quiz.config';
 import './auth.css';
 
 type Mode = 'signin' | 'signup' | 'quiz' | 'done';
@@ -21,7 +22,7 @@ type Mode = 'signin' | 'signup' | 'quiz' | 'done';
 const panelCopy: Record<Mode, { title: string; sub: string }> = {
   signin: { title: 'Que bom\nte ver.', sub: 'Seus números em boas mãos.' },
   signup: { title: 'Olá,\nprazer!', sub: 'Sua contabilidade começa aqui.' },
-  quiz: { title: 'Vamos nos\nconhecer.', sub: 'Só algumas perguntas rápidas.' },
+  quiz: { title: 'Vamos nos\nconhecer.', sub: 'Quanto mais eu souber, melhor as agentes trabalham para vocês.' },
   done: { title: 'Tudo\npronto!', sub: 'Preparando o seu espaço…' },
 };
 
@@ -32,7 +33,7 @@ export function AuthPage() {
   // Sessão aberta mas sem quiz → retoma no quiz
   const resumeQuiz = !!user && !user.onboarded;
   const [mode, setMode] = useState<Mode>(resumeQuiz ? 'quiz' : 'signin');
-  const [panelSide, setPanelSide] = useState<LiquidSide>(resumeQuiz ? 'right' : 'left');
+  const [panelSide, setPanelSide] = useState<LiquidSide>('left');
   const [pose, setPose] = useState<RobotPose>('wave');
   const [moving, setMoving] = useState(false);
   const [covering, setCovering] = useState(false);
@@ -92,7 +93,7 @@ export function AuthPage() {
     setPanelSide((s) => (s === 'left' ? 'right' : 'left'));
   };
 
-  const onQuizStep = useCallback((i: number) => setBubble(QUIZ[i].robot), []);
+  const onQuizStep = useCallback((line: string) => setBubble(line), []);
 
   const onQuizAnswer = useCallback(() => {
     setPose('celebrate');
@@ -100,13 +101,14 @@ export function AuthPage() {
     celebrateTimer.current = window.setTimeout(() => setPose('think'), 650);
   }, []);
 
-  const onQuizComplete = (profile: CompanyProfile) => {
+  const onQuizComplete = (ctx: ClientContext) => {
     if (!user) return;
+    const profile = profileFromContext(ctx);
     saveProfile(user.id, profile);
     const updated = updateUser(user.id, { onboarded: true, name: profile.contato || user.name });
     if (updated) setUser(updated);
     setMode('done');
-    setBubble('Prontinho! Vou preparar tudo.');
+    setBubble('Tudo no cérebro! As agentes já conhecem vocês.');
     window.clearTimeout(celebrateTimer.current);
     setPose('celebrate');
     window.setTimeout(() => setWelcome({ name: firstName(profile.contato || user.name), returning: false }), 1300);
@@ -145,6 +147,8 @@ export function AuthPage() {
     return (
       <motion.div key="quiz" className="half-inner" {...halfMotion} transition={{ ...halfMotion.transition, delay: 0.55 }}>
         <Quiz
+          clientId={user!.id}
+          email={user!.email}
           initialName={user && user.name !== user.email.split('@')[0] ? user.name : ''}
           onStep={onQuizStep}
           onAnswer={onQuizAnswer}
@@ -194,7 +198,7 @@ export function AuthPage() {
       </div>
 
       <motion.div
-        className="liquid-card"
+        className={`liquid-card ${mode === 'quiz' ? 'is-quiz' : ''}`}
         ref={cardRef}
         initial={{ opacity: 0, y: 30, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}

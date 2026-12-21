@@ -21,7 +21,7 @@ Abra http://localhost:5173
 ## Fluxo
 
 1. **Login** (`/login`): card com painel líquido. Entrar e criar conta trocam de lado com a onda.
-2. **Quiz do primeiro acesso**: depois do primeiro login, o robô atravessa o card e faz 6 perguntas sobre a empresa.
+2. **Quiz do primeiro acesso**: depois do primeiro login, o robô atravessa o card e faz cerca de 17 perguntas, em duas trilhas: escritório de contabilidade ou empresa. No fim, o cliente pode escrever um relato e gravar até 3 áudios, revisa tudo e clica em **Liberar para o cérebro**.
 3. **Transição**: "Bem-vindo, estamos preparando seu sistema", depois a revelação do CRM.
 4. **CRM** (`/app`): barra lateral com **Diagnóstico** e **Agentes**.
 
@@ -32,6 +32,7 @@ src/
   brand/          logotipo e mascote (identidade em docs/BRAND.md)
   components/     TextReveal, CountUp
   lib/            física do líquido e variantes de movimento
+  brain/          cérebro central: perguntas, cache por ID, briefing das agentes (ver src/brain/README.md)
   services/       autenticação local (provisória), perfil e sessão
   features/
     auth/         login, criar conta e quiz
@@ -44,4 +45,5 @@ src/
 ## Observações
 
 - A autenticação é **local e provisória**: as contas ficam no `localStorage`, com a senha em hash SHA-256. Ela deve ser trocada por um backend real antes de ir para produção.
+- O cérebro central ainda roda **no navegador** (IndexedDB). A troca por um backend está descrita em `src/brain/README.md`.
 - Os números do Diagnóstico são **dados de exemplo** até a integração das agentes.

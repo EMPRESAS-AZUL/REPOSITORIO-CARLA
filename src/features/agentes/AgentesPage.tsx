@@ -5,6 +5,7 @@ import { Robot } from '../../brand/Robot';
 import { TextReveal } from '../../components/TextReveal';
 import { cardIn, easeOut, hoverLift, stagger } from '../../lib/motion';
 import { useIntroDelay } from '../shell/AppShell';
+import { BrainPanel } from './BrainPanel';
 import { AGENTS, RESERVED_SLOTS, STRUCTURE_BLOCKS } from './agents.registry';
 import './agentes.css';
 
@@ -22,7 +23,7 @@ export function AgentesPage() {
         <div>
           <TextReveal as="h1" className="page-title" delay={delay + 0.05} speed={0.03} parts={['Agentes']} />
           <motion.p className="page-sub" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: delay + 0.3 }}>
-            Área reservada para as suas agentes de IA. A estrutura será configurada na migração.
+            As agentes trabalham a partir do contexto do cliente guardado no cérebro central.
           </motion.p>
         </div>
         <motion.div
@@ -44,6 +45,8 @@ export function AgentesPage() {
           </button>
         </motion.div>
       </header>
+
+      <BrainPanel delay={delay} />
 
       <div className="agentes-body">
         <motion.div className="slots" initial="hidden" animate="show" variants={stagger(0.06, delay + 0.2)}>
