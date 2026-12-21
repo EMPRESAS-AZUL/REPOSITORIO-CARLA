@@ -42,6 +42,14 @@ src/
     agentes/      área reservada às agentes (agents.registry.ts)
 ```
 
+## Documentação
+
+- [Arquitetura](docs/ARQUITETURA.md)
+- [Identidade visual](docs/BRAND.md)
+- [Cérebro central](src/brain/README.md)
+- [Área das agentes](src/features/agentes/README.md)
+- [Registro de mudanças](CHANGELOG.md)
+
 ## Observações
 
 - A autenticação é **local e provisória**: as contas ficam no `localStorage`, com a senha em hash SHA-256. Ela deve ser trocada por um backend real antes de ir para produção.
