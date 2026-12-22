@@ -12,6 +12,7 @@ flowchart TD
   B --> W
   W --> C["/app — CRM"]
   C --> D["Diagnóstico"]
+  C --> K["CRM (kanban)"]
   C --> A["Agentes"]
   B -.->|"briefing carla.brief/v1"| A
 ```
@@ -29,6 +30,7 @@ flowchart TD
 | `src/features/welcome` | Transição "Bem-vindo, estamos preparando seu sistema" |
 | `src/features/shell` | Moldura do CRM e barra lateral |
 | `src/features/diagnostico` | Painel de diagnóstico (dados de exemplo) |
+| `src/features/crm` | Kanban de clientes: etapas, arraste e rolagem automática |
 | `src/features/agentes` | Área reservada às agentes e painel do Cérebro central |
 
 ## Armazenamento (provisório, no navegador)
@@ -37,6 +39,7 @@ flowchart TD
 |---|---|
 | `localStorage` `carla:users`, `carla:session` | Contas e sessão (senha em hash SHA-256) |
 | `localStorage` `carla:profile:<id>` | Resumo do perfil usado nos cards do Diagnóstico |
+| `localStorage` `carla:crm:<id>` | Clientes do CRM, por usuário |
 | IndexedDB `carla-brain` → `contexts` | Contexto completo do cliente (chave = ID) |
 | IndexedDB `carla-brain` → `audios` | Áudios gravados no quiz |
 | IndexedDB `carla-brain` → `outbox` | Briefings liberados, aguardando envio ao backend |

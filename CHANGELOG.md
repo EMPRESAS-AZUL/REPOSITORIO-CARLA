@@ -1,5 +1,10 @@
 # Registro de mudanças
 
+## 0.3.0 — 22/12/2026
+- CRM em kanban (`/app/crm`) com 12 etapas, da Captação do Lead ao Offboarding, e atalho na barra lateral.
+- Arrastar e soltar entre etapas (mouse ou toque), cadastro, edição, exclusão e busca de clientes.
+- Rolagem automática do quadro quando o mouse encosta no canto esquerdo ou direito.
+
 ## 0.2.0 — 21/12/2026
 - Quiz do primeiro acesso refeito: tronco comum e duas trilhas (escritório de contabilidade e empresa), com campos, múltipla escolha e limites de escolha.
 - Etapa "Conte com as suas palavras": relato escrito (até 3.000 caracteres) e até 3 áudios de 2 minutos, com ondas ao vivo e transcrição automática quando o navegador permite.

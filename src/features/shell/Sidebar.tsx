@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { Bot, LogOut, Stethoscope, type LucideIcon } from 'lucide-react';
+import { Bot, LogOut, SquareKanban, Stethoscope, type LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { LogoMark } from '../../brand/Logo';
@@ -11,6 +11,7 @@ type Item = { to: string; label: string; icon: LucideIcon };
 /** Serviços da barra lateral. Para incluir um novo, adicione aqui e crie a rota em App.tsx. */
 export const NAV: Item[] = [
   { to: '/app/diagnostico', label: 'Diagnóstico', icon: Stethoscope },
+  { to: '/app/crm', label: 'CRM', icon: SquareKanban },
   { to: '/app/agentes', label: 'Agentes', icon: Bot },
 ];
 
