@@ -34,6 +34,7 @@ export function useCardDrag(boardRef: RefObject<HTMLElement>, aoSoltar: (id: str
     let menor = Infinity;
     boardRef.current.querySelectorAll<HTMLElement>('[data-etapa]').forEach((c) => {
       const r = c.getBoundingClientRect();
+      if (!r.width) return; // coluna de outra área
       const dist = x < r.left ? r.left - x : x > r.right ? x - r.right : 0;
       if (dist < menor) {
         menor = dist;

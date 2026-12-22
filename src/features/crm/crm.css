@@ -32,21 +32,16 @@
 .kb { height: 100%; display: flex; gap: 14px; overflow-x: auto; overflow-y: hidden; padding: 2px 4px 12px; }
 
 .kb-col {
-  flex: 0 0 272px; display: flex; flex-direction: column; min-height: 0;
+  flex: 1 0 272px; display: flex; flex-direction: column; min-height: 0;
   border-radius: var(--r-lg); background: rgba(255, 255, 255, 0.46); border: 1px solid var(--glass-border);
   transition: background 0.25s, box-shadow 0.25s;
+  animation: kb-col-in 0.45s var(--ease-out);
 }
+@keyframes kb-col-in { from { opacity: 0; transform: translateY(12px); } }
+.kb-col[hidden] { display: none; }
 .kb-col.is-alvo { background: rgba(255, 255, 255, 0.8); box-shadow: 0 0 0 2px var(--violet-400); }
 
-.kb-col-head { display: flex; align-items: center; gap: 9px; padding: 13px 10px 10px 13px; }
-.kb-num {
-  flex-shrink: 0; width: 28px; height: 28px; border-radius: 10px; display: grid; place-items: center;
-  font-size: 12px; font-weight: 800; background: var(--violet-100); color: var(--violet-800);
-}
-.fase-comercial .kb-num { background: linear-gradient(140deg, var(--violet-100), var(--violet-300)); }
-.fase-implantacao .kb-num { background: linear-gradient(140deg, var(--peach-100), var(--peach-200)); color: #9a4315; }
-.fase-rotina .kb-num { background: var(--ink-900); color: #fff; }
-.fase-relacionamento .kb-num { background: var(--violet-600); color: #fff; }
+.kb-col-head { display: flex; align-items: center; gap: 9px; padding: 14px 10px 10px 16px; }
 .kb-col-nome { flex: 1; min-width: 0; }
 .kb-col-nome h2 { font-size: 13px; line-height: 1.25; font-weight: 700; letter-spacing: -0.02em; color: var(--ink-900); }
 .kb-col-nome small { font-size: 11px; color: var(--muted); }

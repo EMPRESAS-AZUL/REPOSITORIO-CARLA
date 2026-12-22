@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, Plus, Search } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { TextReveal } from '../../components/TextReveal';
-import { cardIn, easeOut, stagger } from '../../lib/motion';
+import { easeOut } from '../../lib/motion';
 import { useSession } from '../../services/session';
 import { useIntroDelay } from '../shell/AppShell';
 import { useCrm } from './crm.store';
@@ -16,6 +16,12 @@ import { useEdgeScroll } from './useEdgeScroll';
 import './crm.css';
 
 const semAcento = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+const corresponde = (l: Lead, termo: string) => semAcento(`${l.empresa} ${l.contato} ${l.telefone} ${l.email}`).includes(termo);
+
+const faseDe = (id: EtapaId): FaseId => ETAPAS.find((e) => e.id === id)!.fase;
+
+const ABRIR_AREA = 350; // ms com o card sobre o nome da área até ela abrir
 
 type Modal = { lead: Lead | null; etapa: EtapaId };
 
@@ -35,7 +41,7 @@ function Quadro({ userId }: { userId: string }) {
   const board = useRef<HTMLDivElement>(null);
 
   const termo = semAcento(busca.trim());
-  const visivel = (l: Lead) => !termo || semAcento(`${l.empresa} ${l.contato} ${l.telefone} ${l.email}`).includes(termo);
+  const visivel = (l: Lead) => !termo || corresponde(l, termo);
 
   const drag = useCardDrag(board, (id, etapa, indice) => {
     // Com a busca ativa, o índice visível é convertido para a posição real na coluna
@@ -58,11 +64,6 @@ function Quadro({ userId }: { userId: string }) {
     const esq = el.scrollLeft > 4;
     const dir = el.scrollLeft < el.scrollWidth - el.clientWidth - 4;
     setBordas((b) => (b.esq === esq && b.dir === dir ? b : { esq, dir }));
-    // Fase da primeira coluna visível; no fim do quadro, a última
-    const inicio = el.getBoundingClientRect().left;
-    const colunas = Array.from(el.querySelectorAll<HTMLElement>('[data-etapa]'));
-    const i = dir ? colunas.findIndex((c) => c.getBoundingClientRect().right > inicio + 60) : ETAPAS.length - 1;
-    if (i >= 0) setFase(ETAPAS[i].fase);
   }, []);
 
   useEffect(() => {
@@ -71,16 +72,40 @@ function Quadro({ userId }: { userId: string }) {
     return () => window.removeEventListener('resize', medir);
   }, [medir]);
 
-  const irPara = (id: FaseId) => {
-    const el = board.current;
-    const etapa = ETAPAS.find((e) => e.fase === id);
-    const col = el?.querySelector<HTMLElement>(`[data-etapa="${etapa?.id}"]`);
-    if (!el || !col) return;
-    const suave = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    el.scrollTo({
-      left: el.scrollLeft + col.getBoundingClientRect().left - el.getBoundingClientRect().left - 4,
-      behavior: suave ? 'smooth' : 'auto',
-    });
+  // Troca de área: volta ao início, refaz as medidas e, se houver card no ar, acha a nova posição
+  useLayoutEffect(() => {
+    if (board.current) board.current.scrollLeft = 0;
+    medir();
+    localizar();
+  }, [fase, medir, localizar]);
+
+  // Card arrastado e parado sobre o nome de uma área abre essa área
+  const arrastando = arraste !== null;
+  useEffect(() => {
+    if (!arrastando) return;
+    let timer = 0;
+    let sobre: string | null = null;
+    const move = (e: PointerEvent) => {
+      const aba = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-fase]')?.dataset.fase ?? null;
+      if (aba === sobre) return;
+      sobre = aba;
+      clearTimeout(timer);
+      if (aba) timer = window.setTimeout(() => setFase(aba as FaseId), ABRIR_AREA);
+    };
+    window.addEventListener('pointermove', move);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('pointermove', move);
+    };
+  }, [arrastando]);
+
+  const buscar = (texto: string) => {
+    setBusca(texto);
+    const t = semAcento(texto.trim());
+    if (!t) return;
+    // Sem resultado na área aberta: vai para a primeira área que tiver
+    const areas = leads.filter((l) => corresponde(l, t)).map((l) => faseDe(l.etapa));
+    if (areas.length && !areas.includes(fase)) setFase(FASES.find((f) => areas.includes(f.id))!.id);
   };
 
   const total = leads.reduce((s, l) => s + l.honorario, 0);
@@ -105,7 +130,7 @@ function Quadro({ userId }: { userId: string }) {
         >
           <label className="crm-busca">
             <Search size={15} />
-            <input type="search" placeholder="Buscar cliente" aria-label="Buscar cliente" value={busca} onChange={(e) => setBusca(e.target.value)} />
+            <input type="search" placeholder="Buscar cliente" aria-label="Buscar cliente" value={busca} onChange={(e) => buscar(e.target.value)} />
           </label>
           <button className="crm-novo" onClick={() => setModal({ lead: null, etapa: 'captacao' })}>
             <Plus size={16} /> Novo lead
@@ -113,9 +138,9 @@ function Quadro({ userId }: { userId: string }) {
         </motion.div>
       </header>
 
-      <div className="seg crm-fases" role="group" aria-label="Ir para a fase">
+      <div className="seg crm-fases" role="group" aria-label="Área">
         {FASES.map((f) => (
-          <button key={f.id} className={fase === f.id ? 'is-active' : ''} aria-pressed={fase === f.id} onClick={() => irPara(f.id)}>
+          <button key={f.id} data-fase={f.id} className={fase === f.id ? 'is-active' : ''} aria-pressed={fase === f.id} onClick={() => setFase(f.id)}>
             {fase === f.id && <motion.span layoutId="crm-fase" className="seg-bg" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
             <span>{f.nome}</span>
           </button>
@@ -125,8 +150,8 @@ function Quadro({ userId }: { userId: string }) {
       {erro && <p className="crm-erro" role="alert">Não foi possível salvar neste navegador. As últimas alterações podem se perder ao fechar.</p>}
 
       <div className="kb-wrap">
-        <motion.div ref={board} className="kb" onScroll={medir} initial="hidden" animate="show" variants={stagger(0.05, delay + 0.2)}>
-          {ETAPAS.map((etapa, n) => {
+        <div ref={board} className="kb" onScroll={medir}>
+          {ETAPAS.map((etapa) => {
             const daEtapa = leads.filter((l) => l.etapa === etapa.id);
             const cards = daEtapa.filter(visivel);
             const alvo = arraste?.etapa === etapa.id;
@@ -134,15 +159,15 @@ function Quadro({ userId }: { userId: string }) {
             const vaga = arraste && <div key="vaga" className="kb-vaga" style={{ height: arraste.altura }} />;
             let pos = 0;
             return (
-              <motion.section
+              // As colunas das outras áreas ficam ocultas, e não removidas, para um arraste em curso não se perder
+              <section
                 key={etapa.id}
                 data-etapa={etapa.id}
-                className={`kb-col fase-${etapa.fase} ${alvo ? 'is-alvo' : ''}`}
-                variants={cardIn}
+                hidden={etapa.fase !== fase}
+                className={`kb-col ${alvo ? 'is-alvo' : ''}`}
                 aria-label={etapa.nome}
               >
                 <header className="kb-col-head">
-                  <span className="kb-num tabular">{n + 1}</span>
                   <div className="kb-col-nome">
                     <h2>{etapa.nome}</h2>
                     <small className="tabular">{soma > 0 ? `${moeda(soma)}/mês` : 'Sem honorários'}</small>
@@ -176,10 +201,10 @@ function Quadro({ userId }: { userId: string }) {
                   {alvo && arraste.indice >= pos && vaga}
                   {!arraste && cards.length === 0 && <p className="kb-vazio">{termo ? 'Nada encontrado' : 'Arraste um card para cá'}</p>}
                 </div>
-              </motion.section>
+              </section>
             );
           })}
-        </motion.div>
+        </div>
         <span className={`kb-borda is-esq ${bordas.esq ? 'is-on' : ''}`} aria-hidden><ChevronLeft size={18} /></span>
         <span className={`kb-borda is-dir ${bordas.dir ? 'is-on' : ''}`} aria-hidden><ChevronRight size={18} /></span>
       </div>
@@ -201,6 +226,7 @@ function Quadro({ userId }: { userId: string }) {
             onSalvar={(dados) => {
               if (modal.lead) editar(modal.lead.id, dados);
               else criar(dados);
+              setFase(faseDe(dados.etapa));
               setModal(null);
             }}
             onExcluir={() => {

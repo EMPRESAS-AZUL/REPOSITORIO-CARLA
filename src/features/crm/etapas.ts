@@ -16,7 +16,7 @@ export const ETAPAS: Etapa[] = [
   { id: 'offboarding', nome: 'Offboarding', fase: 'relacionamento' },
 ];
 
-/** Agrupamento das etapas, usado nos atalhos do topo e na cor das colunas. */
+/** Agrupamento das etapas, usado nas áreas do topo: só as etapas da área aberta aparecem. */
 export const FASES: { id: FaseId; nome: string }[] = [
   { id: 'comercial', nome: 'Comercial' },
   { id: 'implantacao', nome: 'Implantação' },

@@ -115,7 +115,7 @@ export function LeadModal({ lead, etapaInicial, onSalvar, onExcluir, onFechar }:
           </label>
           <label className="is-full">Etapa
             <select value={f.etapa} onChange={(e) => setF((s) => ({ ...s, etapa: e.target.value as EtapaId }))}>
-              {ETAPAS.map((e, i) => <option key={e.id} value={e.id}>{i + 1}. {e.nome}</option>)}
+              {ETAPAS.map((e) => <option key={e.id} value={e.id}>{e.nome}</option>)}
             </select>
           </label>
           <label className="is-full">Observações<textarea {...campo('observacoes')} rows={3} maxLength={2000} /></label>
