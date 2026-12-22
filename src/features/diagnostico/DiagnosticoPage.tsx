@@ -509,11 +509,11 @@ function Notificacoes() {
           <button className={`icon-btn ${muted ? 'is-dark' : ''}`} onClick={() => setMuted(true)} aria-label="Silenciar"><BellOff size={14} /></button>
         </div>
       </div>
-      <div className="tabs">
+      <div className="seg notif-tabs">
         {TABS.map((t) => (
-          <button key={t.key} className={`tab ${tab === t.key ? 'is-active' : ''}`} onClick={() => setTab(t.key)}>
-            {t.label}
-            {tab === t.key && <motion.span layoutId="notif-tab" className="tab-line" />}
+          <button key={t.key} className={tab === t.key ? 'is-active' : ''} onClick={() => setTab(t.key)}>
+            {tab === t.key && <motion.span layoutId="notif-tab" className="seg-bg" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
+            <span>{t.label}</span>
           </button>
         ))}
       </div>

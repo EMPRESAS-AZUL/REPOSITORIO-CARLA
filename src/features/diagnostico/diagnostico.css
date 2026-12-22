@@ -212,10 +212,7 @@
 .doc-meta { display: flex; gap: 4px; font-size: 10.5px; color: var(--muted); padding: 0 2px 2px; }
 
 .notif-actions { display: flex; gap: 6px; }
-.tabs { display: flex; gap: 18px; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
-.tab { position: relative; padding: 0 0 9px; font-size: 13px; font-weight: 600; color: var(--muted); }
-.tab.is-active { color: var(--ink-900); }
-.tab-line { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 2px; background: var(--violet-600); }
+.notif-tabs { margin-bottom: 12px; }
 .notif-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
 .notif { display: flex; align-items: flex-start; gap: 10px; padding: 12px; border-radius: 16px; }
 .notif-avatar { width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, var(--violet-200), var(--violet-300)); }

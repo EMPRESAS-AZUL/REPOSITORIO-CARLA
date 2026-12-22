@@ -21,16 +21,16 @@ Abra http://localhost:5173
 ## Fluxo
 
 1. **Login** (`/login`): card com painel líquido. Entrar e criar conta trocam de lado com a onda.
-2. **Quiz do primeiro acesso**: depois do primeiro login, o robô atravessa o card e faz cerca de 17 perguntas, em duas trilhas: escritório de contabilidade ou empresa. No fim, o cliente pode escrever um relato e gravar até 3 áudios, revisa tudo e clica em **Liberar para o cérebro**.
+2. **Quiz do primeiro acesso**: depois do primeiro login, o robô atravessa o card e faz cerca de 20 perguntas, em duas trilhas: escritório de contabilidade ou empresa. No fim, o cliente pode escrever um relato e gravar até 3 áudios, revisa tudo e clica em **Liberar para o cérebro**.
 3. **Transição**: "Bem-vindo, estamos preparando seu sistema", depois a revelação do CRM.
-4. **CRM** (`/app`): barra lateral com **Diagnóstico** e **Agentes**.
+4. **CRM** (`/app`): barra lateral com **Diagnóstico**, **CRM** (kanban) e **Agentes**.
 
 ## Estrutura
 
 ```
 src/
   brand/          logotipo e mascote (identidade em docs/BRAND.md)
-  components/     TextReveal, CountUp
+  components/     TextReveal, CountUp, Select
   lib/            física do líquido e variantes de movimento
   brain/          cérebro central: perguntas, cache por ID, briefing das agentes (ver src/brain/README.md)
   services/       autenticação local (provisória), perfil e sessão
@@ -39,6 +39,7 @@ src/
     welcome/      transição de boas-vindas
     shell/        moldura do CRM e barra lateral
     diagnostico/  painel de diagnóstico (dados de exemplo em demoData.ts)
+    crm/          kanban com fluxo por empresa (regras em gerarFluxo.ts)
     agentes/      área reservada às agentes (agents.registry.ts)
 ```
 

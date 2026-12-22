@@ -6,6 +6,7 @@ import { setAnswer, setNarrativeText, setProgress } from '../../brain/contextSto
 import { STEPS, TRACK_BY_LABEL, formatAnswer, isAnswered, visibleSteps, type Step } from '../../brain/questions';
 import type { AnswerValue, ClientContext } from '../../brain/types';
 import { useClientContext } from '../../brain/useClientContext';
+import { Select } from '../../components/Select';
 import { easeOut } from '../../lib/motion';
 import { AudioRecorder } from './AudioRecorder';
 
@@ -62,7 +63,7 @@ export function Quiz({ clientId, email, initialName = '', onStep, onAnswer, onCo
   const step = steps[index];
   const value = answers[step.id];
   const canNext = step.kind === 'narrative' ? true : isAnswered(step, value);
-  const total = track ? steps.length : STEPS.filter((s) => !s.track).length + 9;
+  const total = track ? steps.length : STEPS.filter((s) => !s.track).length + 12;
 
   useEffect(() => {
     onStep(step.robot);
@@ -124,6 +125,9 @@ export function Quiz({ clientId, email, initialName = '', onStep, onAnswer, onCo
     commit(step.id, (prev) => {
       const cur = Array.isArray(prev) ? prev : [];
       if (cur.includes(label)) return cur.filter((x) => x !== label);
+      const exclusiva = (l: string) => !!step.options?.find((o) => o.label === l)?.exclusiva;
+      if (exclusiva(label)) return [label];
+      if (cur.some(exclusiva)) return [label];
       if (max && cur.length >= max) return [...cur.slice(1), label];
       return [...cur, label];
     });
@@ -189,19 +193,22 @@ export function Quiz({ clientId, email, initialName = '', onStep, onAnswer, onCo
               >
                 {step.fields!.map((f, i) => {
                   const v = ((value as Record<string, string>) || {})[f.id] || '';
+                  const Campo = f.options ? 'div' : 'label';
                   return (
-                    <label key={f.id} className={`field w-${f.width || 'full'}`}>
+                    <Campo key={f.id} className={`field w-${f.width || 'full'}`}>
                       <span className="field-label">
                         {f.label}
                         {f.optional && <em> · opcional</em>}
                       </span>
                       {f.options ? (
-                        <select className="field-input" value={v} onChange={(e) => setField(f.id, e.target.value)}>
-                          <option value="">Selecione</option>
-                          {f.options.map((o) => (
-                            <option key={o}>{o}</option>
-                          ))}
-                        </select>
+                        <Select
+                          className="is-campo"
+                          label={f.label}
+                          placeholder="Selecione"
+                          options={f.options}
+                          value={v}
+                          onChange={(o) => setField(f.id, o)}
+                        />
                       ) : (
                         <input
                           ref={i === 0 ? (el) => (firstInput.current = el) : undefined}
@@ -213,7 +220,7 @@ export function Quiz({ clientId, email, initialName = '', onStep, onAnswer, onCo
                           maxLength={80}
                         />
                       )}
-                    </label>
+                    </Campo>
                   );
                 })}
                 <button type="submit" hidden />

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AgentesPage } from './features/agentes/AgentesPage';
 import { AuthPage } from './features/auth/AuthPage';
+import { CrmPage } from './features/crm/CrmPage';
 import { DiagnosticoPage } from './features/diagnostico/DiagnosticoPage';
 import { AppShell } from './features/shell/AppShell';
 import { useSession } from './services/session';
@@ -27,6 +28,7 @@ export default function App() {
       >
         <Route index element={<Navigate to="diagnostico" replace />} />
         <Route path="diagnostico" element={<DiagnosticoPage />} />
+        <Route path="crm" element={<CrmPage />} />
         <Route path="agentes" element={<AgentesPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/login" replace />} />

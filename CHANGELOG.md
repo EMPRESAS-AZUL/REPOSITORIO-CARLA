@@ -1,5 +1,18 @@
 # Registro de mudanças
 
+## 0.4.0 — 22/12/2026
+- Kanban personalizado por empresa: o fluxo é sugerido por regras a partir do quiz (`src/features/crm/gerarFluxo.ts`), nas trilhas escritório e empresa.
+- Revisão antes de criar o quadro: renomear, reordenar, adicionar e remover áreas e etapas. Depois, em "Personalizar fluxo".
+- Na trilha empresa, os cards são tarefas e obrigações. Os cards ganharam vencimento e, no escritório, serviço.
+- Quiz: três perguntas novas em cada trilha sobre como o trabalho anda.
+
+## 0.3.0 — 22/12/2026
+- CRM em kanban (`/app/crm`) com 12 etapas, da Captação do Lead ao Offboarding, e atalho na barra lateral.
+- Arrastar e soltar entre etapas (mouse ou toque), cadastro, edição, exclusão e busca de clientes.
+- Etapas separadas por área (Comercial, Implantação, Rotina mensal e Relacionamento): só a área selecionada aparece. Arrastar um card sobre o nome da área abre essa área.
+- Listas suspensas próprias (`src/components/Select.tsx`) no CRM e no quiz. Listas, opções do quiz e abas de Notificações usam o mesmo padrão de item selecionado das áreas do CRM.
+- Rolagem automática do quadro quando o mouse encosta no canto esquerdo ou direito.
+
 ## 0.2.0 — 21/12/2026
 - Quiz do primeiro acesso refeito: tronco comum e duas trilhas (escritório de contabilidade e empresa), com campos, múltipla escolha e limites de escolha.
 - Etapa "Conte com as suas palavras": relato escrito (até 3.000 caracteres) e até 3 áudios de 2 minutos, com ondas ao vivo e transcrição automática quando o navegador permite.
