@@ -38,6 +38,12 @@ O roxo substitui o verde-escuro da referência; o pêssego mantém o papel do la
 - **Plus Jakarta Sans** (variável) para interface e títulos (títulos com tracking negativo).
 - **Instrument Serif itálico** para palavras de ênfase ("*viva*", "*em dia*", o nome do cliente).
 
+## Itens selecionáveis
+- Selecionado: fundo `--ink-900`, texto branco e formato de pílula, igual em áreas, abas, listas e opções do quiz.
+- Sob o cursor: fundo `--violet-100`.
+- Sobre fundo escuro (barra lateral, Cérebro central), o selecionado é claro com texto `--ink-900`.
+- Listas suspensas: `src/components/Select.tsx`, nunca o `<select>` do navegador.
+
 ## Movimento
 - Cards entram escalonados: sobem, saem do desfoque e ganham escala (`cardIn`).
 - Títulos entram letra por letra saindo do desfoque (`TextReveal`).

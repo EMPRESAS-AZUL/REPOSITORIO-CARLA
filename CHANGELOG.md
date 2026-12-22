@@ -4,6 +4,7 @@
 - CRM em kanban (`/app/crm`) com 12 etapas, da Captação do Lead ao Offboarding, e atalho na barra lateral.
 - Arrastar e soltar entre etapas (mouse ou toque), cadastro, edição, exclusão e busca de clientes.
 - Etapas separadas por área (Comercial, Implantação, Rotina mensal e Relacionamento): só a área selecionada aparece. Arrastar um card sobre o nome da área abre essa área.
+- Listas suspensas próprias (`src/components/Select.tsx`) no CRM e no quiz. Listas, opções do quiz e abas de Notificações usam o mesmo padrão de item selecionado das áreas do CRM.
 - Rolagem automática do quadro quando o mouse encosta no canto esquerdo ou direito.
 
 ## 0.2.0 — 21/12/2026

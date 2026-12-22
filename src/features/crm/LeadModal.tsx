@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { Trash2, X } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
+import { Select } from '../../components/Select';
 import { easeOut } from '../../lib/motion';
 import type { EtapaId, Lead, LeadInput } from './crm.types';
 import { ETAPAS, ORIGENS, REGIMES } from './etapas';
@@ -107,17 +108,20 @@ export function LeadModal({ lead, etapaInicial, onSalvar, onExcluir, onFechar }:
           <label>Telefone<input {...campo('telefone')} type="tel" maxLength={30} /></label>
           <label>E-mail<input {...campo('email')} type="email" maxLength={120} /></label>
           <label>Honorário mensal (R$)<input {...campo('honorario')} inputMode="decimal" placeholder="0,00" maxLength={16} /></label>
-          <label>Regime tributário
-            <select {...campo('regime')}><option value="">Selecione</option>{REGIMES.map((r) => <option key={r}>{r}</option>)}</select>
-          </label>
-          <label>Origem
-            <select {...campo('origem')}><option value="">Selecione</option>{ORIGENS.map((o) => <option key={o}>{o}</option>)}</select>
-          </label>
-          <label className="is-full">Etapa
-            <select value={f.etapa} onChange={(e) => setF((s) => ({ ...s, etapa: e.target.value as EtapaId }))}>
-              {ETAPAS.map((e) => <option key={e.id} value={e.id}>{e.nome}</option>)}
-            </select>
-          </label>
+          <div className="crm-campo"><span>Regime tributário</span>
+            <Select label="Regime tributário" placeholder="Selecione" options={REGIMES} value={f.regime} onChange={(regime) => setF((s) => ({ ...s, regime }))} />
+          </div>
+          <div className="crm-campo"><span>Origem</span>
+            <Select label="Origem" placeholder="Selecione" options={ORIGENS} value={f.origem} onChange={(origem) => setF((s) => ({ ...s, origem }))} />
+          </div>
+          <div className="crm-campo is-full"><span>Etapa</span>
+            <Select
+              label="Etapa"
+              options={ETAPAS.map((e) => ({ value: e.id, label: e.nome }))}
+              value={f.etapa}
+              onChange={(v) => setF((s) => ({ ...s, etapa: v as EtapaId }))}
+            />
+          </div>
           <label className="is-full">Observações<textarea {...campo('observacoes')} rows={3} maxLength={2000} /></label>
         </div>
 

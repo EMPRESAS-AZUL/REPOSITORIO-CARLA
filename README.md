@@ -30,7 +30,7 @@ Abra http://localhost:5173
 ```
 src/
   brand/          logotipo e mascote (identidade em docs/BRAND.md)
-  components/     TextReveal, CountUp
+  components/     TextReveal, CountUp, Select
   lib/            física do líquido e variantes de movimento
   brain/          cérebro central: perguntas, cache por ID, briefing das agentes (ver src/brain/README.md)
   services/       autenticação local (provisória), perfil e sessão

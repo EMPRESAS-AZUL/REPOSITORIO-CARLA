@@ -88,12 +88,12 @@ body.crm-arrastando, body.crm-arrastando * { cursor: grabbing !important; }
 .crm-modal-head h2 { font-size: 21px; font-weight: 800; letter-spacing: -0.03em; color: var(--ink-900); }
 .crm-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; margin-bottom: 16px; }
 .crm-form .is-full { grid-column: 1 / -1; }
-.crm-form label { display: grid; gap: 5px; min-width: 0; font-size: 12px; font-weight: 600; color: var(--text-2); }
-.crm-form input, .crm-form select, .crm-form textarea {
+.crm-form label, .crm-campo { display: grid; gap: 5px; min-width: 0; font-size: 12px; font-weight: 600; color: var(--text-2); }
+.crm-form input, .crm-form textarea {
   width: 100%; min-width: 0; padding: 10px 13px; border: 1.5px solid transparent; border-radius: var(--r-sm);
   background: #f3f0f8; font-size: 13.5px; font-weight: 500; color: var(--text);
 }
-.crm-form input:focus, .crm-form select:focus, .crm-form textarea:focus { outline: 0; border-color: var(--violet-500); background: #fff; }
+.crm-form input:focus, .crm-form textarea:focus { outline: 0; border-color: var(--violet-500); background: #fff; }
 .crm-form textarea { resize: vertical; }
 .crm-modal-foot { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
 .crm-excluir { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; margin-right: auto; border-radius: var(--r-pill); font-size: 12.5px; font-weight: 700; color: #c92a2a; }
