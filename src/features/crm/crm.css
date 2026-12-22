@@ -1,6 +1,6 @@
 .crm { display: flex; flex-direction: column; height: 100%; min-height: 420px; }
 .crm .page-header { margin-bottom: 14px; }
-.crm-tools { display: flex; align-items: center; gap: 10px; }
+.crm-tools { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
 .crm-limpar { margin-left: 10px; font-size: 12.5px; font-weight: 700; color: var(--violet-700); }
 .crm-limpar:hover { text-decoration: underline; }
 
@@ -72,6 +72,11 @@
 .kb-fantasma .kb-card { transform: rotate(2.5deg) scale(1.03); box-shadow: 0 28px 50px -18px rgba(76, 29, 149, 0.55); }
 body.crm-arrastando, body.crm-arrastando * { cursor: grabbing !important; }
 
+.kb-tags { display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
+.kb-prazo { background: rgba(28, 11, 54, 0.06); color: var(--text-2); }
+.kb-prazo.is-perto { background: var(--peach-100); color: #b4501c; }
+.kb-prazo.is-atraso { background: #ffe3e3; color: #b42323; }
+
 /* Indica que há mais colunas para o lado */
 .kb-borda {
   position: absolute; top: 0; bottom: 12px; width: 56px; display: flex; align-items: center;
@@ -100,9 +105,35 @@ body.crm-arrastando, body.crm-arrastando * { cursor: grabbing !important; }
 .crm-excluir:hover { background: #fff0f0; }
 .crm-excluir.is-on { background: #c92a2a; color: #fff; }
 
+/* ============ Revisão do fluxo ============ */
+.fluxo .page-sub { max-width: 60ch; line-height: 1.5; }
+.fluxo-areas { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; align-items: start; }
+.fluxo-area { padding: 14px; }
+.fluxo-area > header { display: flex; align-items: center; gap: 2px; margin-bottom: 10px; }
+.fluxo .icon-btn { flex-shrink: 0; }
+.fluxo .icon-btn:disabled { opacity: 0.3; cursor: default; pointer-events: none; }
+.fluxo-nome { flex: 1; width: 100%; min-width: 0; padding: 4px 8px; border: 1.5px solid transparent; border-radius: var(--r-xs); background: none; font-size: 13px; font-weight: 600; color: var(--ink-900); text-overflow: ellipsis; }
+.fluxo-nome.is-area { font-size: 16px; font-weight: 800; letter-spacing: -0.03em; }
+.fluxo-nome::placeholder { color: var(--muted); font-weight: 500; }
+.fluxo-nome:hover { background: var(--violet-50); }
+.fluxo-nome:focus { outline: 0; border-color: var(--violet-500); background: #fff; }
+.fluxo-etapas { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.fluxo-etapa { position: relative; display: flex; align-items: center; gap: 2px; padding: 6px 6px 6px 4px; border-radius: 14px; background: #fff; box-shadow: 0 1px 2px rgba(28, 11, 54, 0.05), 0 6px 14px -12px rgba(76, 29, 149, 0.3); }
+.fluxo-etapa-corpo { flex: 1; min-width: 0; }
+.fluxo-etapa-corpo small { display: flex; align-items: center; gap: 4px; padding: 0 9px 2px; font-size: 11px; color: var(--violet-700); }
+.fluxo-etapa-corpo small svg { flex-shrink: 0; }
+.fluxo-alca { flex-shrink: 0; width: 24px; height: 32px; display: grid; place-items: center; border-radius: 8px; color: var(--muted); cursor: grab; touch-action: none; }
+.fluxo-alca:active { cursor: grabbing; }
+.fluxo-add { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 9px; padding: 9px; border-radius: 14px; border: 1.5px dashed rgba(124, 58, 237, 0.28); font-size: 12.5px; font-weight: 700; color: var(--violet-700); transition: background 0.2s; }
+.fluxo-add:hover { background: rgba(124, 58, 237, 0.06); }
+.fluxo-add.is-area { margin: 0; min-height: 120px; border-radius: var(--r-lg); font-size: 14px; }
+.fluxo-aviso { padding: 9px 14px; margin-bottom: 12px; border-radius: var(--r-sm); background: var(--peach-100); color: #9a4315; font-size: 12.5px; font-weight: 600; }
+.fluxo-total { margin-top: 14px; font-size: 12px; color: var(--muted); }
+
 @media (max-width: 760px) {
   .crm .page-header { flex-direction: column; align-items: stretch; }
-  .crm-busca { flex: 1; width: auto; min-width: 0; }
+  .crm-tools { justify-content: flex-start; }
+  .crm-busca { flex: 1 0 100%; width: auto; min-width: 0; }
   .crm-busca input { width: 0; }
   .crm-form { grid-template-columns: 1fr; }
 }

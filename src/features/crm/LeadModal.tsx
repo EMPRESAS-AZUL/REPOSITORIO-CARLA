@@ -4,8 +4,8 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import { createPortal } from 'react-dom';
 import { Select } from '../../components/Select';
 import { easeOut } from '../../lib/motion';
-import type { EtapaId, Lead, LeadInput } from './crm.types';
-import { ETAPAS, ORIGENS, REGIMES } from './etapas';
+import type { Fluxo, Lead, LeadInput } from './crm.types';
+import { ORIGENS, REGIMES, SERVICOS, TEXTOS } from './opcoes';
 
 /** Aceita "1.250,00", "1250,5", "1250.50" e "1250". Devolve null se não for um valor válido. */
 export function lerValor(texto: string): number | null {
@@ -16,15 +16,32 @@ export function lerValor(texto: string): number | null {
   return /^\d+(\.\d{1,2})?$/.test(t) ? Number(t) : null;
 }
 
+const mascaraData = (v: string) =>
+  v.replace(/\D/g, '').slice(0, 8).replace(/^(\d{2})(\d)/, '$1/$2').replace(/^(\d{2}\/\d{2})(\d)/, '$1/$2');
+
+/** "20/01/2027" → "2027-01-20". Vazio devolve ''; data que não existe devolve null. */
+export function lerData(texto: string): string | null {
+  if (!texto) return '';
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(texto);
+  if (!m) return null;
+  const [, d, mes, a] = m;
+  const data = new Date(Number(a), Number(mes) - 1, Number(d));
+  const existe = data.getFullYear() === Number(a) && data.getMonth() === Number(mes) - 1 && data.getDate() === Number(d);
+  return existe ? `${a}-${mes}-${d}` : null;
+}
+
 type Props = {
+  fluxo: Fluxo;
   lead: Lead | null;
-  etapaInicial: EtapaId;
+  etapaInicial: string;
   onSalvar: (dados: LeadInput) => void;
   onExcluir: () => void;
   onFechar: () => void;
 };
 
-export function LeadModal({ lead, etapaInicial, onSalvar, onExcluir, onFechar }: Props) {
+export function LeadModal({ fluxo, lead, etapaInicial, onSalvar, onExcluir, onFechar }: Props) {
+  const t = TEXTOS[fluxo.trilha];
+  const escritorio = fluxo.trilha === 'escritorio';
   const [f, setF] = useState({
     empresa: lead?.empresa ?? '',
     contato: lead?.contato ?? '',
@@ -32,6 +49,8 @@ export function LeadModal({ lead, etapaInicial, onSalvar, onExcluir, onFechar }:
     email: lead?.email ?? '',
     regime: lead?.regime ?? '',
     origem: lead?.origem ?? '',
+    servico: lead?.servico ?? '',
+    vencimento: lead?.vencimento ? lead.vencimento.split('-').reverse().join('/') : '',
     honorario: lead?.honorario ? lead.honorario.toLocaleString('pt-BR', { maximumFractionDigits: 2 }) : '',
     observacoes: lead?.observacoes ?? '',
     etapa: lead?.etapa ?? etapaInicial,
@@ -54,9 +73,11 @@ export function LeadModal({ lead, etapaInicial, onSalvar, onExcluir, onFechar }:
   const enviar = (e: FormEvent) => {
     e.preventDefault();
     const honorario = lerValor(f.honorario);
-    if (!f.empresa.trim()) return setErro('Informe o nome da empresa ou do cliente.');
-    if (honorario === null) return setErro('Confira o honorário. Exemplo: 1.250,00');
-    onSalvar({ ...f, empresa: f.empresa.trim(), contato: f.contato.trim(), honorario });
+    if (!f.empresa.trim()) return setErro(t.semTitulo);
+    if (honorario === null) return setErro('Confira o valor. Exemplo: 1.250,00');
+    const vencimento = lerData(f.vencimento);
+    if (vencimento === null) return setErro('Confira o vencimento. Exemplo: 20/01/2027');
+    onSalvar({ ...f, vencimento, empresa: f.empresa.trim(), contato: f.contato.trim(), honorario });
   };
 
   const teclas = (e: KeyboardEvent) => {
@@ -98,28 +119,38 @@ export function LeadModal({ lead, etapaInicial, onSalvar, onExcluir, onFechar }:
         transition={{ duration: 0.35, ease: easeOut }}
       >
         <div className="crm-modal-head">
-          <h2 id="crm-modal-titulo">{lead ? 'Editar cliente' : 'Novo lead'}</h2>
+          <h2 id="crm-modal-titulo">{lead ? t.editar : t.novo}</h2>
           <button type="button" className="icon-btn" aria-label="Fechar" onClick={onFechar}><X size={17} /></button>
         </div>
 
         <div className="crm-form">
-          <label className="is-full">Empresa ou cliente<input {...campo('empresa')} maxLength={120} /></label>
-          <label>Contato<input {...campo('contato')} maxLength={80} /></label>
-          <label>Telefone<input {...campo('telefone')} type="tel" maxLength={30} /></label>
-          <label>E-mail<input {...campo('email')} type="email" maxLength={120} /></label>
-          <label>Honorário mensal (R$)<input {...campo('honorario')} inputMode="decimal" placeholder="0,00" maxLength={16} /></label>
-          <div className="crm-campo"><span>Regime tributário</span>
+          <label className="is-full">{t.titulo}<input {...campo('empresa')} maxLength={120} /></label>
+          <label className={escritorio ? '' : 'is-full'}>{t.pessoa}<input {...campo('contato')} maxLength={80} /></label>
+          {escritorio && (
+            <>
+              <label>Telefone<input {...campo('telefone')} type="tel" maxLength={30} /></label>
+              <label>E-mail<input {...campo('email')} type="email" maxLength={120} /></label>
+              <div className="crm-campo"><span>Serviço</span>
+                <Select label="Serviço" placeholder="Selecione" options={SERVICOS} value={f.servico} onChange={(servico) => setF((s) => ({ ...s, servico }))} />
+              </div>
+            </>
+          )}
+          <label>{t.valor}<input {...campo('honorario')} inputMode="decimal" placeholder="0,00" maxLength={16} /></label>
+          <label>Vencimento
+            <input value={f.vencimento} onChange={(e) => setF((s) => ({ ...s, vencimento: mascaraData(e.target.value) }))} inputMode="numeric" placeholder="dd/mm/aaaa" />
+          </label>
+          {escritorio && <><div className="crm-campo"><span>Regime tributário</span>
             <Select label="Regime tributário" placeholder="Selecione" options={REGIMES} value={f.regime} onChange={(regime) => setF((s) => ({ ...s, regime }))} />
           </div>
           <div className="crm-campo"><span>Origem</span>
             <Select label="Origem" placeholder="Selecione" options={ORIGENS} value={f.origem} onChange={(origem) => setF((s) => ({ ...s, origem }))} />
-          </div>
+          </div></>}
           <div className="crm-campo is-full"><span>Etapa</span>
             <Select
               label="Etapa"
-              options={ETAPAS.map((e) => ({ value: e.id, label: e.nome }))}
+              options={fluxo.areas.flatMap((a) => a.etapas.map((e) => ({ value: e.id, label: `${a.nome} · ${e.nome}` })))}
               value={f.etapa}
-              onChange={(v) => setF((s) => ({ ...s, etapa: v as EtapaId }))}
+              onChange={(v) => setF((s) => ({ ...s, etapa: v }))}
             />
           </div>
           <label className="is-full">Observações<textarea {...campo('observacoes')} rows={3} maxLength={2000} /></label>
@@ -134,7 +165,7 @@ export function LeadModal({ lead, etapaInicial, onSalvar, onExcluir, onFechar }:
             </button>
           )}
           <button type="button" className="crm-btn-leve" onClick={onFechar}>Cancelar</button>
-          <button type="submit" className="crm-btn-escuro">{lead ? 'Salvar' : 'Criar lead'}</button>
+          <button type="submit" className="crm-btn-escuro">{lead ? 'Salvar' : t.criar}</button>
         </div>
       </motion.form>
     </motion.div>,

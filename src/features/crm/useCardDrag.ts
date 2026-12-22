@@ -1,15 +1,14 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
-import type { EtapaId } from './crm.types';
 
-export type Arraste = { id: string; etapa: EtapaId; indice: number; largura: number; altura: number };
+export type Arraste = { id: string; etapa: string; indice: number; largura: number; altura: number };
 
 const LIMIAR = 5; // px até o clique virar arraste
 const TOQUE_LONGO = 260; // ms segurando no toque para começar a arrastar
 
-type Inicio = { id: string; etapa: EtapaId; x: number; y: number; dx: number; dy: number; largura: number; altura: number };
+type Inicio = { id: string; etapa: string; x: number; y: number; dx: number; dy: number; largura: number; altura: number };
 
 /** Arrastar e soltar dos cards com mouse, caneta ou toque (segurar e arrastar). */
-export function useCardDrag(boardRef: RefObject<HTMLElement>, aoSoltar: (id: string, etapa: EtapaId, indice: number) => void) {
+export function useCardDrag(boardRef: RefObject<HTMLElement>, aoSoltar: (id: string, etapa: string, indice: number) => void) {
   const [arraste, setArraste] = useState<Arraste | null>(null);
   const atual = useRef<Arraste | null>(null);
   const ativo = useRef(false);
@@ -49,14 +48,14 @@ export function useCardDrag(boardRef: RefObject<HTMLElement>, aoSoltar: (id: str
       const r = c.getBoundingClientRect();
       if (y > r.top + r.height / 2) indice++;
     }
-    const etapa = coluna.dataset.etapa as EtapaId;
+    const etapa = coluna.dataset.etapa!;
     if (etapa !== d.etapa || indice !== d.indice) {
       atual.current = { ...d, etapa, indice };
       setArraste(atual.current);
     }
   }, [boardRef]);
 
-  const iniciar = (e: ReactPointerEvent<HTMLElement>, id: string, etapa: EtapaId, indice: number) => {
+  const iniciar = (e: ReactPointerEvent<HTMLElement>, id: string, etapa: string, indice: number) => {
     if (e.button !== 0 || !e.isPrimary) return;
     encerrar.current?.();
     arrastou.current = false;

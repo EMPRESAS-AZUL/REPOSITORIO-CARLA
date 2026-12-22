@@ -1,42 +1,90 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Plus, Search } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, Search, Workflow } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { getContext } from '../../brain/contextStore';
+import { TRACK_BY_LABEL } from '../../brain/questions';
 import { TextReveal } from '../../components/TextReveal';
 import { easeOut } from '../../lib/motion';
 import { useSession } from '../../services/session';
 import { useIntroDelay } from '../shell/AppShell';
-import { useCrm } from './crm.store';
-import type { EtapaId, FaseId, Lead } from './crm.types';
-import { ETAPAS, FASES } from './etapas';
+import { aprovarFluxo, gravarFluxo, lerFluxo, useCrm } from './crm.store';
+import type { Fluxo, Lead } from './crm.types';
+import { FluxoEditor } from './FluxoEditor';
+import { gerarFluxo } from './gerarFluxo';
 import { LeadCard, moeda } from './LeadCard';
 import { LeadModal } from './LeadModal';
+import { TEXTOS } from './opcoes';
 import { useCardDrag } from './useCardDrag';
 import { useEdgeScroll } from './useEdgeScroll';
 import './crm.css';
 
 const semAcento = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
-const corresponde = (l: Lead, termo: string) => semAcento(`${l.empresa} ${l.contato} ${l.telefone} ${l.email}`).includes(termo);
-
-const faseDe = (id: EtapaId): FaseId => ETAPAS.find((e) => e.id === id)!.fase;
+const corresponde = (l: Lead, termo: string) => semAcento(`${l.empresa} ${l.contato} ${l.telefone} ${l.email} ${l.servico ?? ''}`).includes(termo);
 
 const ABRIR_AREA = 350; // ms com o card sobre o nome da área até ela abrir
 
-type Modal = { lead: Lead | null; etapa: EtapaId };
+type Modal = { lead: Lead | null; etapa: string };
 
 export function CrmPage() {
   const { user } = useSession();
   // A rota já exige login; a chave recarrega o quadro se o usuário mudar
-  return user ? <Quadro key={user.id} userId={user.id} /> : null;
+  return user ? <Crm key={user.id} userId={user.id} /> : null;
 }
 
-function Quadro({ userId }: { userId: string }) {
+/** Sem fluxo aprovado, mostra a revisão da sugestão; depois, o quadro. */
+function Crm({ userId }: { userId: string }) {
+  const [salvo, setSalvo] = useState(() => lerFluxo(userId));
+  const [editando, setEditando] = useState(false);
+  const [quiz, setQuiz] = useState<{ sugestao: Fluxo; respondido: boolean } | null>(null);
+
+  useEffect(() => {
+    let vivo = true;
+    getContext(userId)
+      .then((ctx) => {
+        const trilha = ctx.track ?? TRACK_BY_LABEL[String(ctx.answers.tipo ?? '')];
+        return { sugestao: gerarFluxo(ctx.answers, trilha), respondido: !!trilha };
+      })
+      .catch(() => ({ sugestao: gerarFluxo({}), respondido: false })) // navegador sem IndexedDB
+      .then((q) => vivo && setQuiz(q));
+    return () => {
+      vivo = false;
+    };
+  }, [userId]);
+
+  if (salvo.aprovado && !editando) return <Quadro userId={userId} fluxo={salvo.aprovado} onPersonalizar={() => setEditando(true)} />;
+  if (!quiz) return null;
+
+  const { aprovado } = salvo;
+  return (
+    <FluxoEditor
+      userId={userId}
+      inicial={aprovado ?? salvo.rascunho ?? quiz.sugestao}
+      sugestao={quiz.sugestao}
+      comQuiz={quiz.respondido}
+      // O rascunho só é guardado na primeira revisão; depois, "Cancelar" descarta
+      onRascunho={(f) => !aprovado && gravarFluxo(userId, { aprovado: null, rascunho: f })}
+      onAprovar={(f) => {
+        if (!aprovarFluxo(userId, f)) return false;
+        setSalvo({ aprovado: f, rascunho: null });
+        setEditando(false);
+        return true;
+      }}
+      onVoltar={aprovado ? () => setEditando(false) : undefined}
+    />
+  );
+}
+
+function Quadro({ userId, fluxo, onPersonalizar }: { userId: string; fluxo: Fluxo; onPersonalizar: () => void }) {
+  const t = TEXTOS[fluxo.trilha];
+  const etapas = fluxo.areas.flatMap((a) => a.etapas.map((e) => ({ ...e, fase: a.id })));
+  const faseDe = (id: string) => etapas.find((e) => e.id === id)?.fase ?? fluxo.areas[0].id;
   const delay = useIntroDelay();
-  const { leads, erro, criar, editar, mover, excluir, limparExemplos } = useCrm(userId);
+  const { leads, erro, criar, editar, mover, excluir, limparExemplos } = useCrm(userId, fluxo);
   const [busca, setBusca] = useState('');
   const [modal, setModal] = useState<Modal | null>(null);
-  const [fase, setFase] = useState<FaseId>('comercial');
+  const [fase, setFase] = useState(fluxo.areas[0].id);
   const [bordas, setBordas] = useState({ esq: false, dir: true });
   const board = useRef<HTMLDivElement>(null);
 
@@ -90,7 +138,7 @@ function Quadro({ userId }: { userId: string }) {
       if (aba === sobre) return;
       sobre = aba;
       clearTimeout(timer);
-      if (aba) timer = window.setTimeout(() => setFase(aba as FaseId), ABRIR_AREA);
+      if (aba) timer = window.setTimeout(() => setFase(aba), ABRIR_AREA);
     };
     window.addEventListener('pointermove', move);
     return () => {
@@ -105,9 +153,11 @@ function Quadro({ userId }: { userId: string }) {
     if (!t) return;
     // Sem resultado na área aberta: vai para a primeira área que tiver
     const areas = leads.filter((l) => corresponde(l, t)).map((l) => faseDe(l.etapa));
-    if (areas.length && !areas.includes(fase)) setFase(FASES.find((f) => areas.includes(f.id))!.id);
+    if (areas.length && !areas.includes(fase)) setFase(fluxo.areas.find((f) => areas.includes(f.id))!.id);
   };
 
+  // Lead novo entra no início do funil; tarefa nova, no início da área aberta
+  const inicial = fluxo.trilha === 'empresa' ? etapas.find((e) => e.fase === fase)!.id : etapas[0].id;
   const total = leads.reduce((s, l) => s + l.honorario, 0);
   const arrastado = arraste && leads.find((l) => l.id === arraste.id);
   const temExemplos = leads.some((l) => l.exemplo);
@@ -118,7 +168,7 @@ function Quadro({ userId }: { userId: string }) {
         <div>
           <TextReveal as="h1" className="page-title" delay={delay + 0.05} speed={0.03} parts={['CRM']} />
           <motion.p className="page-sub" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: delay + 0.3 }}>
-            {leads.length} {leads.length === 1 ? 'cliente' : 'clientes'} no quadro · {moeda(total)} em honorários por mês
+            {leads.length} {leads.length === 1 ? t.um : t.varios} no quadro · {moeda(total)} {t.soma}
             {temExemplos && <button className="crm-limpar" onClick={limparExemplos}>Remover exemplos</button>}
           </motion.p>
         </div>
@@ -130,16 +180,19 @@ function Quadro({ userId }: { userId: string }) {
         >
           <label className="crm-busca">
             <Search size={15} />
-            <input type="search" placeholder="Buscar cliente" aria-label="Buscar cliente" value={busca} onChange={(e) => buscar(e.target.value)} />
+            <input type="search" placeholder={t.buscar} aria-label={t.buscar} value={busca} onChange={(e) => buscar(e.target.value)} />
           </label>
-          <button className="crm-novo" onClick={() => setModal({ lead: null, etapa: 'captacao' })}>
-            <Plus size={16} /> Novo lead
+          <button className="crm-btn-leve" onClick={onPersonalizar}>
+            <Workflow size={15} /> Personalizar fluxo
+          </button>
+          <button className="crm-novo" onClick={() => setModal({ lead: null, etapa: inicial })}>
+            <Plus size={16} /> {t.novo}
           </button>
         </motion.div>
       </header>
 
       <div className="seg crm-fases" role="group" aria-label="Área">
-        {FASES.map((f) => (
+        {fluxo.areas.map((f) => (
           <button key={f.id} data-fase={f.id} className={fase === f.id ? 'is-active' : ''} aria-pressed={fase === f.id} onClick={() => setFase(f.id)}>
             {fase === f.id && <motion.span layoutId="crm-fase" className="seg-bg" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
             <span>{f.nome}</span>
@@ -151,7 +204,7 @@ function Quadro({ userId }: { userId: string }) {
 
       <div className="kb-wrap">
         <div ref={board} className="kb" onScroll={medir}>
-          {ETAPAS.map((etapa) => {
+          {etapas.map((etapa) => {
             const daEtapa = leads.filter((l) => l.etapa === etapa.id);
             const cards = daEtapa.filter(visivel);
             const alvo = arraste?.etapa === etapa.id;
@@ -170,7 +223,7 @@ function Quadro({ userId }: { userId: string }) {
                 <header className="kb-col-head">
                   <div className="kb-col-nome">
                     <h2>{etapa.nome}</h2>
-                    <small className="tabular">{soma > 0 ? `${moeda(soma)}/mês` : 'Sem honorários'}</small>
+                    <small className="tabular">{soma > 0 ? `${moeda(soma)}${t.porMes}` : t.semValor}</small>
                   </div>
                   <span className="kb-qtd tabular">{cards.length}</span>
                   <button className="icon-btn" aria-label={`Adicionar em ${etapa.nome}`} onClick={() => setModal({ lead: null, etapa: etapa.id })}>
@@ -194,7 +247,7 @@ function Quadro({ userId }: { userId: string }) {
                         onClick={() => !drag.arrastou.current && setModal({ lead, etapa: etapa.id })}
                         onContextMenu={(e) => drag.ativo.current && e.preventDefault()}
                       >
-                        <LeadCard lead={lead} />
+                        <LeadCard lead={lead} trilha={fluxo.trilha} concluida={!!etapa.final} />
                       </button>,
                     ];
                   })}
@@ -211,7 +264,7 @@ function Quadro({ userId }: { userId: string }) {
 
       {arraste && arrastado && createPortal(
         <div ref={fantasma} className="kb-fantasma" style={{ width: arraste.largura }} aria-hidden>
-          <div className="kb-card"><LeadCard lead={arrastado} /></div>
+          <div className="kb-card"><LeadCard lead={arrastado} trilha={fluxo.trilha} concluida={!!etapas.find((e) => e.id === arrastado.etapa)?.final} /></div>
         </div>,
         document.body,
       )}
@@ -220,6 +273,7 @@ function Quadro({ userId }: { userId: string }) {
         {modal && (
           <LeadModal
             key={modal.lead?.id ?? 'novo'}
+            fluxo={fluxo}
             lead={modal.lead}
             etapaInicial={modal.etapa}
             onFechar={() => setModal(null)}

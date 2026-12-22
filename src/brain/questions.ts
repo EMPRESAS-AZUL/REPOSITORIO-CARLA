@@ -11,7 +11,12 @@ import type { AnswerValue, Track } from './types';
  * se ajustam sozinhos.
  */
 
-export type Option = { label: string; description?: string };
+export type Option = {
+  label: string;
+  description?: string;
+  /** em "multi", desmarca as outras (ex.: "Não temos conferência") */
+  exclusiva?: boolean;
+};
 
 export type Field = {
   id: string;
@@ -209,6 +214,54 @@ export const STEPS: Step[] = [
     options: [{ label: 'WhatsApp' }, { label: 'E-mail' }, { label: 'Portal do cliente' }, { label: 'Google Drive / nuvem' }, { label: 'Papel / presencial' }],
   },
   {
+    id: 'esc_entrada',
+    track: 'escritorio',
+    kind: 'multi',
+    title: 'O que acontece até um cliente novo começar?',
+    hint: 'Marque os passos que vocês já fazem.',
+    robot: 'Com isso eu desenho o seu fluxo de entrada.',
+    group: 'operacao',
+    short: 'Entrada de clientes',
+    options: [
+      { label: 'Reunião de diagnóstico' },
+      { label: 'Proposta comercial' },
+      { label: 'Contrato assinado' },
+      { label: 'Migração do contador anterior' },
+      { label: 'Treinamento do cliente' },
+    ],
+  },
+  {
+    id: 'esc_organizacao',
+    track: 'escritorio',
+    kind: 'single',
+    title: 'Como o trabalho é dividido na equipe?',
+    hint: 'Isso define as áreas do seu quadro.',
+    robot: 'Quem faz o quê por aí?',
+    group: 'operacao',
+    short: 'Divisão do trabalho',
+    options: [
+      { label: 'Por departamento', description: 'Fiscal, contábil e pessoal separados' },
+      { label: 'Por carteira de clientes', description: 'Cada pessoa cuida dos seus clientes' },
+      { label: 'Uma pessoa faz tudo', description: 'Sem divisão fixa' },
+    ],
+  },
+  {
+    id: 'esc_aprovacao',
+    track: 'escritorio',
+    kind: 'multi',
+    title: 'Em que momento alguém precisa conferir ou aprovar?',
+    hint: 'Marque todos.',
+    robot: 'Vou guardar um lugar para essa conferência.',
+    group: 'operacao',
+    short: 'Conferências',
+    options: [
+      { label: 'Antes de enviar a proposta' },
+      { label: 'Antes de enviar as guias' },
+      { label: 'Antes de fechar o mês' },
+      { label: 'Não temos conferência', exclusiva: true },
+    ],
+  },
+  {
     id: 'esc_gargalos',
     track: 'escritorio',
     kind: 'multi',
@@ -344,6 +397,52 @@ export const STEPS: Step[] = [
     group: 'operacao',
     short: 'Ferramentas',
     options: [{ label: 'ERP / sistema de gestão' }, { label: 'Banco digital' }, { label: 'Maquininha / gateway' }, { label: 'Planilhas' }, { label: 'Nada ainda' }],
+  },
+  {
+    id: 'emp_quadro',
+    track: 'empresa',
+    kind: 'multi',
+    title: 'O que você quer acompanhar no seu quadro?',
+    hint: 'Cada escolha vira uma área.',
+    robot: 'Vou montar o quadro com o que importa para você.',
+    group: 'operacao',
+    short: 'Áreas do quadro',
+    options: [
+      { label: 'Impostos e guias' },
+      { label: 'Contas a pagar' },
+      { label: 'Contas a receber' },
+      { label: 'Notas fiscais' },
+      { label: 'Folha e benefícios' },
+      { label: 'Certidões e licenças' },
+    ],
+  },
+  {
+    id: 'emp_passos',
+    track: 'empresa',
+    kind: 'multi',
+    title: 'Por quais passos uma conta passa até ser paga?',
+    hint: 'Marque o que acontece no dia a dia.',
+    robot: 'Me conta o caminho que ela faz.',
+    group: 'operacao',
+    short: 'Passos do pagamento',
+    options: [
+      { label: 'Separar os documentos' },
+      { label: 'Conferir os valores' },
+      { label: 'Agendar no banco' },
+      { label: 'Guardar o comprovante' },
+      { label: 'Só pago e pronto', exclusiva: true },
+    ],
+  },
+  {
+    id: 'emp_aprovacao',
+    track: 'empresa',
+    kind: 'single',
+    title: 'Quem aprova os pagamentos?',
+    hint: '',
+    robot: 'Assim eu sei de quem esperar o ok.',
+    group: 'operacao',
+    short: 'Aprovação de pagamentos',
+    options: [{ label: 'Eu mesmo(a)' }, { label: 'Sócio(a) ou diretoria' }, { label: 'Financeiro' }, { label: 'Não há aprovação' }],
   },
   {
     id: 'emp_dores',

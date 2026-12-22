@@ -63,7 +63,7 @@ export function Quiz({ clientId, email, initialName = '', onStep, onAnswer, onCo
   const step = steps[index];
   const value = answers[step.id];
   const canNext = step.kind === 'narrative' ? true : isAnswered(step, value);
-  const total = track ? steps.length : STEPS.filter((s) => !s.track).length + 9;
+  const total = track ? steps.length : STEPS.filter((s) => !s.track).length + 12;
 
   useEffect(() => {
     onStep(step.robot);
@@ -125,6 +125,9 @@ export function Quiz({ clientId, email, initialName = '', onStep, onAnswer, onCo
     commit(step.id, (prev) => {
       const cur = Array.isArray(prev) ? prev : [];
       if (cur.includes(label)) return cur.filter((x) => x !== label);
+      const exclusiva = (l: string) => !!step.options?.find((o) => o.label === l)?.exclusiva;
+      if (exclusiva(label)) return [label];
+      if (cur.some(exclusiva)) return [label];
       if (max && cur.length >= max) return [...cur.slice(1), label];
       return [...cur, label];
     });

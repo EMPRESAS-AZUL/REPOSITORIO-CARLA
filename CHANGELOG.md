@@ -1,5 +1,11 @@
 # Registro de mudanças
 
+## 0.4.0 — 22/12/2026
+- Kanban personalizado por empresa: o fluxo é sugerido por regras a partir do quiz (`src/features/crm/gerarFluxo.ts`), nas trilhas escritório e empresa.
+- Revisão antes de criar o quadro: renomear, reordenar, adicionar e remover áreas e etapas. Depois, em "Personalizar fluxo".
+- Na trilha empresa, os cards são tarefas e obrigações. Os cards ganharam vencimento e, no escritório, serviço.
+- Quiz: três perguntas novas em cada trilha sobre como o trabalho anda.
+
 ## 0.3.0 — 22/12/2026
 - CRM em kanban (`/app/crm`) com 12 etapas, da Captação do Lead ao Offboarding, e atalho na barra lateral.
 - Arrastar e soltar entre etapas (mouse ou toque), cadastro, edição, exclusão e busca de clientes.
